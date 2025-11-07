@@ -1,0 +1,197 @@
+-- =======================================================
+--  DATABASE: trafficdb
+--  AIM: Create tables with keys, views, sequences (auto_inc),
+--  and indexes, and perform relational queries.
+-- =======================================================
+
+-- (Start)
+CREATE DATABASE trafficdb;
+USE trafficdb;
+
+-- =======================================================
+-- (1) CREATE TABLES WITH PRIMARY AND FOREIGN KEYS
+-- =======================================================
+CREATE TABLE Person (
+  driver_id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(50),
+  address VARCHAR(100)
+);
+
+CREATE TABLE Car (
+  license VARCHAR(20) PRIMARY KEY,
+  model VARCHAR(40),
+  year INT
+);
+
+CREATE TABLE Accident (
+  report_no INT AUTO_INCREMENT PRIMARY KEY,
+  date_acc DATE,
+  location VARCHAR(100)
+);
+
+CREATE TABLE Owns (
+  driver_id INT,
+  license VARCHAR(20),
+  PRIMARY KEY (driver_id, license),
+  FOREIGN KEY (driver_id) REFERENCES Person(driver_id),
+  FOREIGN KEY (license) REFERENCES Car(license)
+);
+
+CREATE TABLE Participated (
+  driver_id INT,
+  model VARCHAR(40),
+  report_no INT,
+  damage_amount DECIMAL(10,2),
+  PRIMARY KEY (driver_id, report_no),
+  FOREIGN KEY (driver_id) REFERENCES Person(driver_id),
+  FOREIGN KEY (model) REFERENCES Car(model),
+  FOREIGN KEY (report_no) REFERENCES Accident(report_no)
+);
+
+-- =======================================================
+-- (2) INSERT RECORDS INTO EACH TABLE
+-- =======================================================
+INSERT INTO Person (name, address) VALUES
+('Amit', 'Pune'),
+('Neha', 'Mumbai'),
+('Ravi', 'Nashik');
+
+INSERT INTO Car VALUES
+('MH12AB1234', 'Swift', 2018),
+('MH01CD5678', 'Creta', 2021),
+('MH15EF9012', 'i20', 2020);
+
+INSERT INTO Owns VALUES
+(1, 'MH12AB1234'),
+(2, 'MH01CD5678'),
+(3, 'MH15EF9012');
+
+INSERT INTO Accident (date_acc, location) VALUES
+('2025-01-15', 'Pune'),
+('2025-07-20', 'Mumbai');
+
+INSERT INTO Participated VALUES
+(1, 'Swift', 1, 18000.00),
+(2, 'Creta', 2, 45000.00);
+
+-- =======================================================
+-- (3) CREATE VIEW: Driver_Car_View (driver name + model)
+-- =======================================================
+CREATE VIEW Driver_Car_View AS
+SELECT p.name AS driver_name, c.model
+FROM Person p
+JOIN Owns o ON p.driver_id = o.driver_id
+JOIN Car c ON o.license = c.license;
+
+-- =======================================================
+-- (4) DISPLAY ALL RECORDS FROM THE VIEW
+-- =======================================================
+SELECT * FROM Driver_Car_View;
+
+-- =======================================================
+-- (5) MODIFY EXISTING VIEW TO INCLUDE YEAR
+-- =======================================================
+CREATE OR REPLACE VIEW Driver_Car_View AS
+SELECT p.name AS driver_name, c.model, c.year
+FROM Person p
+JOIN Owns o ON p.driver_id = o.driver_id
+JOIN Car c ON o.license = c.license;
+
+-- =======================================================
+-- (6) CREATE SEQUENCE-LIKE AUTO_INCREMENT FOR report_no
+-- =======================================================
+ALTER TABLE Accident AUTO_INCREMENT = 6001;
+
+-- =======================================================
+-- (7) CREATE COMPOSITE INDEX ON (model, year)
+-- =======================================================
+CREATE INDEX idx_model_year ON Car(model, year);
+
+-- =======================================================
+-- (6a) VIEW: Drivers in accidents with damage > 20,000
+-- =======================================================
+CREATE VIEW High_Damage_Drivers AS
+SELECT DISTINCT p.name AS driver_name, pa.damage_amount, a.report_no, a.date_acc
+FROM Person p
+JOIN Participated pa ON p.driver_id = pa.driver_id
+JOIN Accident a ON a.report_no = pa.report_no
+WHERE pa.damage_amount > 20000;
+
+-- =======================================================
+-- (7) CREATE SEQUENCE-LIKE AUTO_INCREMENT FOR driver_id
+-- =======================================================
+ALTER TABLE Person AUTO_INCREMENT = 201;
+
+-- =======================================================
+-- (8) INSERT NEW RECORD INTO Person USING AUTO_INCREMENT
+-- =======================================================
+INSERT INTO Person (name, address) VALUES ('Sneha', 'Aurangabad');
+
+-- =======================================================
+-- (9) CREATE INDEX ON name COLUMN FOR FASTER SEARCH
+-- =======================================================
+CREATE INDEX idx_name ON Person(name);
+
+-- =======================================================
+-- (10) DROP INDEX CREATED ON name
+-- =======================================================
+DROP INDEX idx_name ON Person;
+
+-- =======================================================
+-- (11) CREATE VIEW: Recent_Accidents (YEAR = 2025)
+-- =======================================================
+CREATE VIEW Recent_Accidents AS
+SELECT * FROM Accident WHERE YEAR(date_acc) = 2025;
+
+-- =======================================================
+-- (12) DROP THE VIEW Recent_Accidents
+-- =======================================================
+DROP VIEW Recent_Accidents;
+
+-- =======================================================
+-- (13) CREATE SYNONYM EQUIVALENT (acc_info) FOR Accident
+-- =======================================================
+CREATE OR REPLACE VIEW acc_info AS SELECT * FROM Accident;
+
+-- =======================================================
+-- (14) INSERT RECORD USING acc_info (SYNONYM)
+-- =======================================================
+INSERT INTO acc_info (date_acc, location) VALUES (CURDATE(), 'Delhi');
+
+-- =======================================================
+-- (15) CREATE UNIQUE INDEX ON license COLUMN OF Car
+-- =======================================================
+CREATE UNIQUE INDEX uniq_license ON Car(license);
+
+-- =======================================================
+-- (16) CREATE VIEW: Drivers owning cars after 2019
+-- =======================================================
+CREATE VIEW Drivers_NewCars AS
+SELECT p.name, c.model, c.year
+FROM Person p
+JOIN Owns o ON p.driver_id = o.driver_id
+JOIN Car c ON o.license = c.license
+WHERE c.year > 2019;
+
+-- =======================================================
+-- (17) USE AUTO_INCREMENT FOR Accident INSERTION
+-- =======================================================
+INSERT INTO Accident (date_acc, location) VALUES ('2025-11-01', 'Pimpri');
+
+-- =======================================================
+-- (18) CREATE SYNONYM (VIEW) FOR Owns AND LIST DRIVER-CAR
+-- =======================================================
+CREATE OR REPLACE VIEW owns_info AS SELECT * FROM Owns;
+
+SELECT p.name AS driver, o.license
+FROM owns_info o
+JOIN Person p ON p.driver_id = o.driver_id;
+
+-- =======================================================
+-- (19) CREATE INDEX TO OPTIMIZE damage_amount FILTERING
+-- =======================================================
+CREATE INDEX idx_damage_amount ON Participated(damage_amount);
+
+-- =======================================================
+-- END OF SCRIPT
+-- =======================================================

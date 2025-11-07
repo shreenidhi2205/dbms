@@ -1,0 +1,52 @@
+// 1. Create and use database
+use college
+
+// 2. Create collections and insert data
+db.createCollection("Teachers")
+db.Teachers.insertMany([
+  { Tname: "Amit", dno: 1, Experience: 5, Salary: 9000, Date_of_Joining: "2018-06-12" },
+  { Tname: "Neha", dno: 2, Experience: 8, Salary: 15000, Date_of_Joining: "2016-04-20" },
+  { Tname: "Ravi", dno: 2, Experience: 10, Salary: 18000, Date_of_Joining: "2015-08-15" },
+  { Tname: "Sneha", dno: 3, Experience: 3, Salary: 7000, Date_of_Joining: "2021-01-05" }
+])
+
+db.createCollection("Department")
+db.Department.insertMany([
+  { Dno: 1, Dname: "Computer" },
+  { Dno: 2, Dname: "IT" },
+  { Dno: 3, Dname: "ENTC" }
+])
+
+db.createCollection("Students")
+db.Students.insertMany([
+  { Sname: "Asha", Roll_No: 1, Class: "SE" },
+  { Sname: "xyz", Roll_No: 2, Class: "TE" },
+  { Sname: "Ravi", Roll_No: 3, Class: "FE" },
+  { Sname: "Sneha", Roll_No: 4, Class: "BE" },
+  { Sname: "Ramesh", Roll_No: 5, Class: "FE" }
+])
+
+// 3. Find all teachers of Dno=2 and Salary >=10000
+db.Teachers.find(
+  { dno: 2, Salary: { $gte: 10000 } },
+  { _id: 0, Tname: 1, dno: 1, Salary: 1, Experience: 1 }
+)
+
+// 4. Find student info where Roll_No=2 or Sname='xyz'
+db.Students.find(
+  { $or: [ { Roll_No: 2 }, { Sname: "xyz" } ] },
+  { _id: 0 }
+)
+
+// 5. Update student name whose Roll_No=5
+db.Students.updateOne(
+  { Roll_No: 5 },
+  { $set: { Sname: "Karan" } }
+)
+
+// 6. Delete all students whose Class='FE'
+db.Students.deleteMany({ Class: "FE" })
+
+// 7. Apply index on Students collection
+db.Students.createIndex({ Sname: 1 })
+db.Students.getIndexes()

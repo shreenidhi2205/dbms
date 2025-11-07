@@ -1,0 +1,118 @@
+-- Create and use database
+CREATE DATABASE BankDB2;
+USE BankDB2;
+
+-- Create tables
+CREATE TABLE Employee (
+  employee_name VARCHAR(50) PRIMARY KEY,
+  street VARCHAR(50),
+  city VARCHAR(30)
+);
+
+CREATE TABLE Company (
+  company_name VARCHAR(50),
+  city VARCHAR(30)
+);
+
+CREATE TABLE Works (
+  employee_name VARCHAR(50),
+  company_name VARCHAR(50),
+  salary DECIMAL(10,2),
+  FOREIGN KEY (employee_name) REFERENCES Employee(employee_name)
+);
+
+CREATE TABLE Manages (
+  employee_name VARCHAR(50),
+  manager_name VARCHAR(50)
+);
+
+-- Insert data
+INSERT INTO Employee VALUES
+('John', 'MG Road', 'Pune'),
+('Neha', 'Link Rd', 'Mumbai'),
+('Amit', 'FC Road', 'Pune'),
+('Ravi', 'Park St', 'Delhi'),
+('Sneha', 'Hill Rd', 'Mumbai'),
+('Jones', 'Main St', 'Delhi'),
+('Priya', 'East St', 'Pune');
+
+INSERT INTO Company VALUES
+('First Bank Coorporation', 'Pune'),
+('Small Bank Coorporation', 'Delhi'),
+('Small Bank Coorporation', 'Mumbai'),
+('Small Bank Coorporation', 'Pune'),
+('IT Solutions', 'Mumbai'),
+('TechCorp', 'Delhi');
+
+INSERT INTO Works VALUES
+('John', 'First Bank Coorporation', 12000),
+('Neha', 'IT Solutions', 18000),
+('Amit', 'First Bank Coorporation', 9000),
+('Ravi', 'Small Bank Coorporation', 15000),
+('Sneha', 'First Bank Coorporation', 11000),
+('Jones', 'Small Bank Coorporation', 10000),
+('Priya', 'TechCorp', 16000);
+
+INSERT INTO Manages VALUES
+('John', 'Amit'),
+('Neha', 'Sneha'),
+('Ravi', 'Neha'),
+('Amit', 'John'),
+('Sneha', 'Ravi');
+
+-- (1) Employees earning more than all employees of Small Bank Coorporation
+SELECT employee_name
+FROM Works
+WHERE salary > ALL (
+  SELECT salary FROM Works WHERE company_name = 'Small Bank Coorporation'
+);
+
+-- (2) Companies in every city where Small Bank Coorporation is located
+SELECT DISTINCT c1.company_name
+FROM Company c1
+WHERE NOT EXISTS (
+  SELECT city
+  FROM Company c2
+  WHERE c2.company_name = 'Small Bank Coorporation'
+  AND city NOT IN (
+    SELECT city FROM Company c3 WHERE c3.company_name = c1.company_name
+  )
+);
+
+-- (3) Employees earning more than the average salary of their company
+SELECT w1.employee_name, w1.company_name, w1.salary
+FROM Works w1
+WHERE w1.salary > (
+  SELECT AVG(w2.salary)
+  FROM Works w2
+  WHERE w2.company_name = w1.company_name
+);
+
+-- (4) Company with the most employees
+SELECT company_name, COUNT(employee_name) AS total_employees
+FROM Works
+GROUP BY company_name
+ORDER BY total_employees DESC
+LIMIT 1;
+
+-- (5) Company with the smallest payroll
+SELECT company_name, SUM(salary) AS total_payroll
+FROM Works
+GROUP BY company_name
+ORDER BY total_payroll ASC
+LIMIT 1;
+
+-- (6) Companies whose average salary > avg salary of First Bank Coorporation
+SELECT company_name
+FROM Works
+GROUP BY company_name
+HAVING AVG(salary) > (
+  SELECT AVG(salary)
+  FROM Works
+  WHERE company_name = 'First Bank Coorporation'
+);
+
+-- (7) Update Jones' city to Newtown
+UPDATE Employee
+SET city = 'Newtown'
+WHERE employee_name = 'Jones';

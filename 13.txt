@@ -1,0 +1,28 @@
+// 1. Create database
+use department
+
+// 2. Create collection and insert data
+db.createCollection("teacher")
+
+db.teacher.insertMany([
+  { name: "Amit", department: "Computer", experience: 5, salary: 45000 },
+  { name: "Neha", department: "Computer", experience: 8, salary: 60000 },
+  { name: "Rahul", department: "IT", experience: 6, salary: 50000 },
+  { name: "Sneha", department: "IT", experience: 4, salary: 40000 },
+  { name: "Karan", department: "ENTC", experience: 7, salary: 55000 },
+  { name: "Pooja", department: "ENTC", experience: 3, salary: 35000 }
+])
+
+// 3. Department-wise average salary
+db.teacher.aggregate([{ $group: { _id: "$department", avgSalary: { $avg: "$salary" } } }])
+
+// 4. Number of employees in each department
+db.teacher.aggregate([{ $group: { _id: "$department", totalEmployees: { $sum: 1 } } }])
+
+// 5. Department-wise minimum salary
+db.teacher.aggregate([{ $group: { _id: "$department", minSalary: { $min: "$salary" } } }])
+
+// 6. Create and drop index
+db.teacher.createIndex({ department: 1 })
+db.teacher.getIndexes()
+db.teacher.dropIndex("department_1")

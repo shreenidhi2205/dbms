@@ -1,0 +1,36 @@
+// 1️⃣ Use or create database
+use mydb
+
+// 2️⃣ Create collection and insert sample data
+db.createCollection("orderinfo")
+
+db.orderinfo.insertMany([
+  { cust_id: 123, cust_name: "abc", status: "A", price: 250 },
+  { cust_id: 124, cust_name: "xyz", status: "B", price: 400 },
+  { cust_id: 125, cust_name: "pqr", status: "A", price: 500 }
+])
+
+// i. Display customers with price between 250 and 450
+db.orderinfo.find(
+  { price: { $gte: 250, $lte: 450 } },
+  { _id: 0, cust_name: 1, price: 1 }
+)
+
+// ii. Increment and decrement price
+db.orderinfo.updateOne({ cust_id: 123 }, { $inc: { price: 10 } })
+db.orderinfo.updateOne({ cust_id: 124 }, { $inc: { price: -5 } })
+
+// iii. Remove one field (status)
+db.orderinfo.updateMany({}, { $unset: { status: "" } })
+
+// ✅ Add the status field back again with default value "A"
+db.orderinfo.updateMany({}, { $set: { status: "A" } })
+
+// iv. Find customers whose status is 'A' or price = 250 (or both)
+db.orderinfo.find(
+  { $or: [ { status: "A" }, { price: 250 } ] },
+  { _id: 0, cust_name: 1, status: 1, price: 1 }
+)
+
+// Optional: Check the final documents
+db.orderinfo.find().pretty()

@@ -1,0 +1,32 @@
+use mydb
+
+db.createCollection("city")
+
+db.city.insertMany([
+  { city: "Pune", type: "Urban", state: "MH", population: 5600000 },
+  { city: "Mumbai", type: "Urban", state: "MH", population: 12400000 },
+  { city: "Nagpur", type: "Urban", state: "MH", population: 2500000 },
+  { city: "Nashik", type: "Urban", state: "MH", population: 1800000 },
+  { city: "Indore", type: "Urban", state: "MP", population: 2000000 },
+  { city: "Bhopal", type: "Urban", state: "MP", population: 2300000 },
+  { city: "Satara", type: "Rural", state: "MH", population: 1200000 },
+  { city: "Ratlam", type: "Rural", state: "MP", population: 800000 }
+])
+
+// 1️⃣ Statewise population
+var mapFunctionState = function() { emit(this.state, this.population); };
+var reduceFunctionState = function(key, values) { return Array.sum(values); };
+db.city.mapReduce(mapFunctionState, reduceFunctionState, { out: "statewise_population" });
+db.statewise_population.find();
+
+// 2️⃣ Citywise population
+var mapFunctionCity = function() { emit(this.city, this.population); };
+var reduceFunctionCity = function(key, values) { return Array.sum(values); };
+db.city.mapReduce(mapFunctionCity, reduceFunctionCity, { out: "citywise_population" });
+db.citywise_population.find();
+
+// 3️⃣ Typewise population
+var mapFunctionType = function() { emit(this.type, this.population); };
+var reduceFunctionType = function(key, values) { return Array.sum(values); };
+db.city.mapReduce(mapFunctionType, reduceFunctionType, { out: "typewise_population" });
+db.typewise_population.find();

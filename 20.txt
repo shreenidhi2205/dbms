@@ -1,0 +1,74 @@
+-- Create and use database
+CREATE DATABASE company_duty;
+USE company_duty;
+
+-- Create tables
+CREATE TABLE Empl (
+  e_no INT PRIMARY KEY,
+  e_name VARCHAR(50),
+  post VARCHAR(50),
+  pay_rate DECIMAL(10,2)
+);
+
+CREATE TABLE Position (
+  pos_no INT PRIMARY KEY,
+  post VARCHAR(50)
+);
+
+CREATE TABLE Duty_alloc (
+  pos_no INT,
+  e_no INT,
+  month VARCHAR(20),
+  year INT,
+  shift VARCHAR(20),
+  FOREIGN KEY (pos_no) REFERENCES Position(pos_no),
+  FOREIGN KEY (e_no) REFERENCES Empl(e_no)
+);
+
+-- Insert data
+INSERT INTO Empl VALUES
+(123, 'Amit', 'Manager', 50000),
+(124, 'Neha', 'Clerk', 25000),
+(125, 'Ravi', 'Supervisor', 30000),
+(126, 'Sachin', 'Manager', 45000),
+(127, 'Sneha', 'Manager', 55000);
+
+INSERT INTO Position VALUES
+(1, 'Manager'),
+(2, 'Clerk'),
+(3, 'Supervisor');
+
+INSERT INTO Duty_alloc VALUES
+(1, 123, 'April', 2003, 'First'),
+(2, 124, 'May', 2003, 'Second'),
+(3, 125, 'April', 2003, 'First'),
+(1, 126, 'April', 2003, 'First'),
+(1, 127, 'June', 2003, 'Second');
+
+-- (i) Duty allocation details for e_no=123, first shift, April 2003
+SELECT *
+FROM Duty_alloc
+WHERE e_no = 123 AND shift = 'First' AND month = 'April' AND year = 2003;
+
+-- (ii) Employees with pay_rate >= pay_rate of 'Sachin'
+SELECT *
+FROM Empl
+WHERE pay_rate >= (SELECT pay_rate FROM Empl WHERE e_name = 'Sachin');
+
+-- (iii) Create view: min, max, avg salary for each post
+CREATE VIEW post_salary_stats AS
+SELECT post,
+       MIN(pay_rate) AS min_salary,
+       MAX(pay_rate) AS max_salary,
+       AVG(pay_rate) AS avg_salary
+FROM Empl
+GROUP BY post;
+
+SELECT * FROM post_salary_stats;
+
+-- (iv) Count of employees on each shift having post 'Manager'
+SELECT d.shift, COUNT(DISTINCT e.e_no) AS total_managers
+FROM Duty_alloc d
+JOIN Empl e ON d.e_no = e.e_no
+WHERE e.post = 'Manager'
+GROUP BY d.shift;

@@ -1,0 +1,60 @@
+// 1. Use database
+use mydb
+
+// 2. Create collection
+db.createCollection("movies")
+
+// 3. Insert documents
+db.movies.insertMany([
+  {
+    name: "Movie1",
+    type: "action",
+    budget: 1000000,
+    producer: {
+      name: "producer1",
+      address: "PUNE"
+    }
+  },
+  {
+    name: "Movie2",
+    type: "romance",
+    budget: 800000,
+    producer: {
+      name: "producer2",
+      address: "MUMBAI"
+    }
+  },
+  {
+    name: "Movie3",
+    type: "action",
+    budget: 120000,
+    producer: {
+      name: "producer1",
+      address: "PUNE"
+    }
+  }
+])
+
+// i. Find the name of the movie having budget > 100000
+db.movies.find(
+  { budget: { $gt: 100000 } },
+  { _id: 0, name: 1, budget: 1 }
+)
+
+// ii. Find the producer name who lives in PUNE
+db.movies.find(
+  { "producer.address": "PUNE" },
+  { _id: 0, "producer.name": 1, "producer.address": 1 }
+)
+
+// iii. Update type of movie "action" to "horror"
+db.movies.updateMany(
+  { type: "action" },
+  { $set: { type: "horror" } }
+)
+
+// iv. Find all documents produced by "producer1" with their address
+db.movies.find(
+  { "producer.name": "producer1" },
+  { _id: 0, name: 1, "producer.name": 1, "producer.address": 1 }
+)

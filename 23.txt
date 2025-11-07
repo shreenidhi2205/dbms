@@ -1,0 +1,36 @@
+-- Create Database
+CREATE DATABASE CompanyDB;
+USE CompanyDB;
+
+-- Create Table emp with constraints
+CREATE TABLE emp (
+  Eno INT PRIMARY KEY AUTO_INCREMENT,
+  Ename VARCHAR(50) NOT NULL,
+  Address VARCHAR(100) DEFAULT 'Nashik',
+  Joindate DATE,
+  Salary DECIMAL(10,2)
+);
+
+-- Set Auto Increment start value (Sequence start = 101)
+ALTER TABLE emp AUTO_INCREMENT = 101;
+
+-- Add new field Post
+ALTER TABLE emp ADD COLUMN Post VARCHAR(50);
+
+-- Insert sample data
+INSERT INTO emp (Ename, Address, Joindate, Salary, Post)
+VALUES
+('Amit', DEFAULT, '2022-06-15', 40000, 'Manager'),
+('Neha', 'Mumbai', '2021-03-10', 35000, 'Clerk'),
+('Ravi', 'Pune', '2020-11-20', 28000, 'Supervisor'),
+('Sneha', DEFAULT, '2023-01-05', 50000, 'HR');
+
+-- Create Index on Ename
+CREATE INDEX idx_ename ON emp(Ename);
+
+-- Create View to show only Ename and Salary
+CREATE VIEW emp_view AS
+SELECT Ename, Salary FROM emp;
+
+-- Display data from view
+SELECT * FROM emp_view;

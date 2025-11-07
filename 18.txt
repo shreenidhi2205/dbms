@@ -1,0 +1,83 @@
+-- Create and use database
+CREATE DATABASE companyDB;
+USE companyDB;
+
+-- Create tables
+CREATE TABLE Emp (
+  emp_id INT PRIMARY KEY,
+  ename VARCHAR(50),
+  street VARCHAR(50),
+  city VARCHAR(30)
+);
+
+CREATE TABLE Company (
+  c_id INT PRIMARY KEY,
+  cname VARCHAR(50),
+  city VARCHAR(30)
+);
+
+CREATE TABLE Works (
+  emp_id INT,
+  c_id INT,
+  ename VARCHAR(50),
+  cname VARCHAR(50),
+  sal DECIMAL(10,2),
+  FOREIGN KEY (emp_id) REFERENCES Emp(emp_id),
+  FOREIGN KEY (c_id) REFERENCES Company(c_id)
+);
+
+CREATE TABLE Manager (
+  mgr_id INT PRIMARY KEY,
+  mgrname VARCHAR(50),
+  cname VARCHAR(50),
+  salary DECIMAL(10,2)
+);
+
+-- Insert Data
+INSERT INTO Emp VALUES
+(1, 'Amit', 'MG Road', 'Pune'),
+(2, 'Neha', 'FC Road', 'Mumbai'),
+(3, 'Ravi', 'Camp', 'Pune'),
+(4, 'Sneha', 'Karve Road', 'Pune');
+
+INSERT INTO Company VALUES
+(101, 'ABC', 'Mumbai'),
+(102, 'Mbank', 'Delhi'),
+(103, 'Bosch', 'Pune'),
+(104, 'SBC', 'Chennai');
+
+INSERT INTO Works VALUES
+(1, 101, 'Amit', 'ABC', 18000),
+(2, 102, 'Neha', 'Mbank', 25000),
+(3, 103, 'Ravi', 'Bosch', 30000),
+(4, 104, 'Sneha', 'SBC', 55000);
+
+INSERT INTO Manager VALUES
+(201, 'Rajesh', 'Mbank', 18000),
+(202, 'Suresh', 'Bosch', 22000),
+(203, 'Manoj', 'Mbank', 26000),
+(204, 'Kiran', 'SBC', 15000);
+
+-- (i) Update company ABC to Pune
+UPDATE Company
+SET city = 'Pune'
+WHERE cname = 'ABC';
+
+-- (ii) Conditional salary raise for Mbank managers
+UPDATE Manager
+SET salary = CASE
+    WHEN salary > 20000 THEN salary * 1.03
+    ELSE salary * 1.10
+END
+WHERE cname = 'Mbank';
+
+-- (iii) Find employees working in Bosch company in city Pune
+SELECT e.ename
+FROM Emp e
+JOIN Works w ON e.emp_id = w.emp_id
+JOIN Company c ON w.c_id = c.c_id
+WHERE c.cname = 'Bosch' AND c.city = 'Pune';
+
+-- (iv) Delete employees from Works table of SBC company with salary > 50,000
+DELETE FROM Works
+WHERE cname = 'SBC' AND sal > 50000;

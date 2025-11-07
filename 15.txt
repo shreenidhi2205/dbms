@@ -1,0 +1,35 @@
+use mydb
+
+db.createCollection("Student")
+
+db.Student.insertMany([
+  { Rollno: 1, name: "Navin", subject: "DMSA", marks: 78 },
+  { Rollno: 2, name: "Anusha", subject: "OSD", marks: 75 },
+  { Rollno: 3, name: "Ravi", subject: "TOC", marks: 69 },
+  { Rollno: 4, name: "Veena", subject: "TOC", marks: 70 },
+  { Rollno: 5, name: "Pravini", subject: "OSD", marks: 80 },
+  { Rollno: 6, name: "Reena", subject: "DMSA", marks: 50 },
+  { Rollno: 7, name: "Geeta", subject: "CN", marks: 90 },
+  { Rollno: 8, name: "Akash", subject: "CN", marks: 85 }
+])
+
+// 1. Max marks of each subject
+db.Student.aggregate([{ $group: { _id: "$subject", MaxMarks: { $max: "$marks" } } }])
+
+// 2. Min marks of each subject
+db.Student.aggregate([{ $group: { _id: "$subject", MinMarks: { $min: "$marks" } } }])
+
+// 3. Sum of marks of each subject
+db.Student.aggregate([{ $group: { _id: "$subject", TotalMarks: { $sum: "$marks" } } }])
+
+// 4. Average marks of each subject
+db.Student.aggregate([{ $group: { _id: "$subject", AvgMarks: { $avg: "$marks" } } }])
+
+// 5. First record of each subject
+db.Student.aggregate([{ $group: { _id: "$subject", FirstRecord: { $first: "$$ROOT" } } }])
+
+// 6. Last record of each subject
+db.Student.aggregate([{ $group: { _id: "$subject", LastRecord: { $last: "$$ROOT" } } }])
+
+// 7 & 8. Count of records per subject
+db.Student.aggregate([{ $group: { _id: "$subject", Count: { $sum: 1 } } }])

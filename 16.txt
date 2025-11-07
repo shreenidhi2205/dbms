@@ -1,0 +1,33 @@
+// 1. Create and switch to database
+use employee
+
+// 2. Create collection and insert documents
+db.createCollection("computer")
+
+db.computer.insertMany([
+  { emp_id: 1, name: "Amit", salary: 30000 },
+  { emp_id: 2, name: "Neha", salary: 45000 },
+  { emp_id: 3, name: "Ravi", salary: 25000 },
+  { emp_id: 4, name: "Sneha", salary: 40000 },
+  { emp_id: 5, name: "Karan", salary: 50000 }
+])
+
+// 3. Define Map Function
+var mapFunction = function() {
+    emit("total", this.salary);
+};
+
+// 4. Define Reduce Function
+var reduceFunction = function(key, values) {
+    return Array.sum(values);
+};
+
+// 5. Execute MapReduce
+db.computer.mapReduce(
+    mapFunction,
+    reduceFunction,
+    { out: "total_salary" }
+);
+
+// 6. Display result
+db.total_salary.find().pretty();
